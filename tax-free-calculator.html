@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan Tax-Free Refund Calculator (2026 System) — Everyday Japan Studio</title>
+<meta name="description" content="Free calculator for Japan's refund-based tax-free shopping system (since 1 November 2026): enter what you paid, see your estimated consumption-tax refund and whether you clear the ¥5,000 threshold.">
+<link rel="canonical" href="https://santasan0221-dev.github.io/everyday-japan-studio/tax-free-calculator.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Japan Tax-Free Refund Calculator (2026 System)">
+<meta property="og:description" content="You now pay the tax-included price and get the tax back after customs confirmation. Estimate your refund and check the ¥5,000 rule in seconds.">
+<meta property="og:url" content="https://santasan0221-dev.github.io/everyday-japan-studio/tax-free-calculator.html">
+<meta property="og:site_name" content="Everyday Japan Studio">
+<meta property="article:published_time" content="2026-12-02T12:00:00+09:00">
+<meta property="article:author" content="Everyday Japan Studio">
+<link rel="stylesheet" href="style.css">
+<style>
+.calc{background:#fff;border:1px solid #ddd6c8;border-radius:10px;padding:20px;margin:24px 0}
+.calc label{font-weight:600;display:block;margin:14px 0 6px}
+.calc input,.calc select{font-size:16px;padding:8px;border:1px solid #bbb;border-radius:6px}
+.item{display:flex;gap:8px;margin:6px 0}
+.item input{flex:1}
+.item button{background:#f3efe6;border:1px solid #bbb;border-radius:6px;padding:0 12px;cursor:pointer}
+.addbtn{background:#1f3a5f;color:#fff;border:none;border-radius:6px;padding:9px 16px;cursor:pointer;margin-top:8px}
+.verdict{border-radius:10px;padding:18px;margin-top:20px;font-size:17px}
+.verdict.win{background:#e7f2e4;border:1px solid #7ba874}
+.verdict.lose{background:#fbeae4;border:1px solid #d08a70}
+.verdict table{width:100%}
+.small{font-size:14px;color:#6b7684}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Everyday Japan <span>Studio</span></a>
+    <nav class="main">
+      <a href="index.html">Guides</a>
+      <a href="index.html#articles">Articles</a>
+      <a href="https://everydayjapanstudio.gumroad.com/">Gumroad shop</a>
+    </nav>
+  </div>
+</header>
+
+<article>
+<h1>Japan Tax-Free Refund Calculator</h1>
+<p class="dateline">Free tool · Rules checked against National Tax Agency and Japan Customs sources, November 2026</p>
+
+<p>Since 1 November 2026, tax-free shopping in Japan works on a <strong>refund</strong> basis: you pay the full tax-included price in the store, and the consumption tax comes back after customs confirms your purchases when you leave Japan. Enter one store's purchases from one day below — the ¥5,000 rule is per store, per day.</p>
+
+<div class="calc">
+<label>What you bought at this store today (tax-included prices, as on your receipt)</label>
+<div id="items"></div>
+<button class="addbtn" id="addItem" type="button">+ Add an item</button>
+<p class="small">Most goods are taxed at 10%. Takeout food and non-alcoholic drinks are 8%. Alcohol is always 10%.</p>
+<div class="verdict" id="verdict"></div>
+</div>
+
+<h2>The rules behind the numbers</h2>
+<ul>
+<li><strong>Threshold:</strong> your purchases at one store on one day must total at least <strong>¥5,000 before tax</strong>. There is no longer a separate general/consumables split, and no ¥500,000 cap.</li>
+<li><strong>Deadline:</strong> customs confirmation must happen within <strong>90 days</strong> of purchase (the day after purchase counts as day 1).</li>
+<li><strong>Order matters at the airport:</strong> get customs confirmation <em>before</em> you check your bags. Once bags are checked in, they cannot be brought back for inspection.</li>
+<li><strong>Receipts are all-or-nothing:</strong> confirmation works per receipt. If any item on a receipt is missing — or a consumable on it was partly used — that whole receipt drops out of the refund.</li>
+<li><strong>Who pays you:</strong> the store, or the refund agent it appoints — not customs. Method and timing are set by each store; there is no official standard for how many days it takes, and some refund services deduct a handling fee (no official cap is published).</li>
+</ul>
+<p>The complete walkthrough — airport-by-airport terminal maps, the Visit Japan Web option, what happens on a red light at customs — is in our guide <a href="https://everydayjapanstudio.gumroad.com/l/uwwud">Japan Tax-Free Shopping: The 2026 Refund Survival Guide</a> and the free article <a href="tax-free-refund-2026.html">How Japan's Tax-Free Refund System Works</a>.</p>
+<p class="small">General information only, not tax advice. Rules verified November 2026; the store's and customs' instructions on the day always win.</p>
+</article>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Everyday Japan Studio — practical Japan guides, checked against official sources. Sales and downloads are handled by <a href="https://everydayjapanstudio.gumroad.com/">our Gumroad shop</a>.</p>
+    <p><a href="index.html">Home</a> · <a href="feed.xml">RSS</a></p>
+  </div>
+</footer>
+
+<script>
+function yen(n){ return "¥" + n.toLocaleString("en-US"); }
+function row(amount, rate){
+  var d = document.createElement("div"); d.className = "item";
+  d.innerHTML = '<input type="number" min="0" step="1" placeholder="Amount paid (¥, tax included)" value="' + (amount || "") + '">' +
+    '<select><option value="10"' + (rate === 10 ? " selected" : "") + '>10%</option><option value="8"' + (rate === 8 ? " selected" : "") + '>8%</option></select>' +
+    '<button type="button" aria-label="Remove">×</button>';
+  d.querySelector("button").onclick = function(){ d.remove(); calc(); };
+  d.querySelectorAll("input,select").forEach(function(i){ i.addEventListener("input", calc); });
+  return d;
+}
+var items = document.getElementById("items");
+items.appendChild(row(11000, 10));
+items.appendChild(row("", 10));
+document.getElementById("addItem").onclick = function(){ items.appendChild(row("", 10)); };
+function calc(){
+  var paid = 0, tax = 0;
+  items.querySelectorAll(".item").forEach(function(d){
+    var a = Math.max(0, parseInt(d.querySelector("input").value || "0", 10) || 0);
+    var r = parseInt(d.querySelector("select").value, 10);
+    paid += a;
+    tax += Math.floor(a * r / (100 + r));
+  });
+  var exTax = paid - tax;
+  var v = document.getElementById("verdict");
+  var html = "<table>" +
+    "<tr><td>Total paid (tax included)</td><td style='text-align:right'><strong>" + yen(paid) + "</strong></td></tr>" +
+    "<tr><td>Total before tax</td><td style='text-align:right'>" + yen(exTax) + "</td></tr>" +
+    "<tr><td>Estimated refund (consumption tax)</td><td style='text-align:right'><strong>" + yen(tax) + "</strong></td></tr></table>";
+  if (paid === 0) {
+    html += "<p>Enter your purchases to see the estimate.</p>";
+    v.className = "verdict";
+  } else if (exTax >= 5000) {
+    html += "<p><strong>You clear the ¥5,000 threshold</strong> for this store and day — keep the receipt, and get customs confirmation before checking your bags when you leave Japan.</p>";
+    v.className = "verdict win";
+  } else {
+    html += "<p><strong>Not yet:</strong> you need " + yen(5000 - exTax) + " more before tax at this store today to qualify. Purchases at other stores do not count toward this store's total (unless the store uses a shared refund counter that combines them).</p>";
+    v.className = "verdict lose";
+  }
+  html += "<p class='small'>The refund is paid by the store or its refund agent after customs confirmation. Some services deduct a handling fee, so the amount you receive may be lower — no official fee cap or payment deadline is published.</p>";
+  v.innerHTML = html;
+}
+calc();
+</script>
+</body>
+</html>

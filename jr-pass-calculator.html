@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JR Pass Break-Even Calculator — Everyday Japan Studio</title>
+<meta name="description" content="Free calculator: enter your planned JR fares and compare them with the real cost of a Japan Rail Pass (official prices, including the Nozomi supplement). Verdict in yen, no sign-up.">
+<link rel="canonical" href="https://santasan0221-dev.github.io/everyday-japan-studio/jr-pass-calculator.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JR Pass Break-Even Calculator">
+<meta property="og:description" content="Add up your planned train fares, pick a pass, and see which is cheaper — with official pass prices and the Nozomi supplement included.">
+<meta property="og:url" content="https://santasan0221-dev.github.io/everyday-japan-studio/jr-pass-calculator.html">
+<meta property="og:site_name" content="Everyday Japan Studio">
+<meta property="article:published_time" content="2026-12-02T12:00:00+09:00">
+<meta property="article:author" content="Everyday Japan Studio">
+<link rel="stylesheet" href="style.css">
+<style>
+.calc{background:#fff;border:1px solid #ddd6c8;border-radius:10px;padding:20px;margin:24px 0}
+.calc label{font-weight:600;display:block;margin:14px 0 6px}
+.calc select,.calc input{font-size:16px;padding:8px;border:1px solid #bbb;border-radius:6px}
+.calc select{width:100%}
+.leg{display:flex;gap:8px;margin:6px 0}
+.leg input[type=text]{flex:1}
+.leg input[type=number]{width:130px}
+.leg button{background:#f3efe6;border:1px solid #bbb;border-radius:6px;padding:0 12px;cursor:pointer}
+.addbtn,.preset{background:#1f3a5f;color:#fff;border:none;border-radius:6px;padding:9px 16px;cursor:pointer;margin:8px 8px 0 0}
+.preset{background:#c4502b}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{background:#f3efe6;border:1px solid #bbb;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:14px}
+.verdict{border-radius:10px;padding:18px;margin-top:20px;font-size:17px}
+.verdict.win{background:#e7f2e4;border:1px solid #7ba874}
+.verdict.lose{background:#fbeae4;border:1px solid #d08a70}
+.verdict table{width:100%}
+.small{font-size:14px;color:#6b7684}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Everyday Japan <span>Studio</span></a>
+    <nav class="main">
+      <a href="index.html">Guides</a>
+      <a href="index.html#articles">Articles</a>
+      <a href="https://everydayjapanstudio.gumroad.com/">Gumroad shop</a>
+    </nav>
+  </div>
+</header>
+
+<article>
+<h1>JR Pass Break-Even Calculator</h1>
+<p class="dateline">Free tool · Pass prices verified against official JR sources, November 2026</p>
+
+<p>The JR Pass question is arithmetic, not vibes. Add up what your long-distance trains would cost as individual tickets, then compare with what the pass <em>really</em> costs — including the supplement tickets the pass makes you buy for Nozomi and Mizuho trains. This calculator does that math with official pass prices.</p>
+
+<div class="calc">
+<label for="pass">1. Choose a pass (official online prices)</label>
+<select id="pass">
+  <optgroup label="Japan Rail Pass (national)">
+    <option value="50000">National — Ordinary, 7 days — ¥50,000</option>
+    <option value="80000">National — Ordinary, 14 days — ¥80,000</option>
+    <option value="100000">National — Ordinary, 21 days — ¥100,000</option>
+    <option value="70000">National — Green, 7 days — ¥70,000</option>
+    <option value="110000">National — Green, 14 days — ¥110,000</option>
+    <option value="140000">National — Green, 21 days — ¥140,000</option>
+  </optgroup>
+  <optgroup label="Regional passes">
+    <option value="35000">JR EAST PASS — 5 days — ¥35,000</option>
+    <option value="50000">JR EAST PASS — 10 days — ¥50,000</option>
+    <option value="12000">Kansai WIDE Area Pass — 5 days — ¥12,000</option>
+    <option value="17000">Kansai–Hiroshima Area Pass — 5 days — ¥17,000</option>
+  </optgroup>
+</select>
+<p class="small">Buying the national pass as an Exchange Order through an overseas travel agent costs more (Ordinary 7 days: ¥53,000 instead of ¥50,000; 21-day Green: up to ¥147,000). Children pay half the online price. This calculator uses the official online prices.</p>
+
+<label>2. Your long-distance rides, priced as individual tickets</label>
+<div id="legs"></div>
+<button class="addbtn" id="addLeg" type="button">+ Add a ride</button>
+<button class="preset" id="preset" type="button">Load JR East's official example</button>
+<p class="small">Enter the fare for each ride (one way). Fares change with date, train and seat type, so check your exact fare on an official JR site or your route app — this tool deliberately does not guess fares for you.</p>
+
+<label>3. Nozomi / Mizuho rides you would take WITH the pass</label>
+<p class="small">The national pass does not cover Nozomi or Mizuho trains. Riding one needs a NOZOMI MIZUHO Ticket per ride, at these official prices:</p>
+<div class="quick" id="nozomi"></div>
+<div id="supps"></div>
+
+<label for="days">4. How many of the pass days are actual long-distance travel days?</label>
+<input type="number" id="days" min="1" max="21" value="2" style="width:90px">
+<p class="small">Sightseeing days inside one city barely use the pass. This number drives the per-day break-even figure below.</p>
+
+<div class="verdict" id="verdict"></div>
+</div>
+
+<h2>How to read the result</h2>
+<ul>
+<li><strong>Count travel days, not trip days.</strong> A 7-day pass with two travel days must save ¥25,000 of fares on each of those days to pay for itself.</li>
+<li><strong>The Nozomi trap is real money.</strong> A Tokyo–Shin-Osaka round trip on Nozomi adds ¥9,920 in supplements on top of the pass. Riding Hikari or Sakura instead costs nothing extra — but slower.</li>
+<li><strong>Regional passes break even far earlier.</strong> If your trip stays in one region, compare against those first (they are in the pass menu above).</li>
+</ul>
+<p>The full method — channel price differences, exchange-order traps, seat reservations before pickup, refund rules — is in our guide <a href="https://everydayjapanstudio.gumroad.com/l/nbquto">JR Pass Math: Should You Buy the Japan Rail Pass?</a> and the free article <a href="jr-pass-worth-it.html">Is the JR Pass Worth It in 2026?</a></p>
+<p class="small">General information only, not financial advice. Prices verified November 2026; always confirm current prices and fares with JR before buying.</p>
+</article>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Everyday Japan Studio — practical Japan guides, checked against official sources. Sales and downloads are handled by <a href="https://everydayjapanstudio.gumroad.com/">our Gumroad shop</a>.</p>
+    <p><a href="index.html">Home</a> · <a href="feed.xml">RSS</a></p>
+  </div>
+</footer>
+
+<script>
+var NOZOMI = [
+  ["Tokyo – Nagoya", 4180],
+  ["Tokyo – Kyoto", 4960],
+  ["Tokyo – Shin-Osaka", 4960],
+  ["Tokyo – Hiroshima", 6500],
+  ["Shin-Osaka – Hakata", 4960],
+  ["Hakata – Kagoshima-Chuo", 5150]
+];
+function yen(n){ return "¥" + n.toLocaleString("en-US"); }
+function row(label, fare){
+  var d = document.createElement("div"); d.className = "leg";
+  d.innerHTML = '<input type="text" value="' + label + '"><input type="number" min="0" step="10" value="' + fare + '"><button type="button" aria-label="Remove">×</button>';
+  d.querySelector("button").onclick = function(){ d.remove(); calc(); };
+  d.querySelectorAll("input").forEach(function(i){ i.addEventListener("input", calc); });
+  return d;
+}
+var legs = document.getElementById("legs"), supps = document.getElementById("supps");
+legs.appendChild(row("Ride 1 (e.g. Tokyo → Kyoto, one way)", 0));
+legs.appendChild(row("Ride 2", 0));
+document.getElementById("addLeg").onclick = function(){ legs.appendChild(row("Ride", 0)); };
+var q = document.getElementById("nozomi");
+NOZOMI.forEach(function(n){
+  var b = document.createElement("button"); b.type = "button";
+  b.textContent = "+ " + n[0] + " " + yen(n[1]);
+  b.onclick = function(){ supps.appendChild(row("NOZOMI MIZUHO Ticket: " + n[0], n[1])); calc(); };
+  q.appendChild(b);
+});
+document.getElementById("preset").onclick = function(){
+  legs.innerHTML = ""; supps.innerHTML = "";
+  legs.appendChild(row("Narita Airport → Tokyo (N'EX) + Tokyo → Sendai + Sendai → Shin-Aomori — JR East's official example total", 52000));
+  document.getElementById("pass").value = "35000";
+  document.getElementById("days").value = 3;
+  calc();
+};
+document.getElementById("pass").addEventListener("change", calc);
+document.getElementById("days").addEventListener("input", calc);
+function sum(container){
+  var t = 0;
+  container.querySelectorAll('input[type=number]').forEach(function(i){ t += Math.max(0, parseInt(i.value || "0", 10) || 0); });
+  return t;
+}
+function calc(){
+  var pass = parseInt(document.getElementById("pass").value, 10);
+  var indiv = sum(legs), supp = sum(supps);
+  var passTotal = pass + supp;
+  var days = Math.max(1, parseInt(document.getElementById("days").value || "1", 10) || 1);
+  var v = document.getElementById("verdict");
+  var diff = indiv - passTotal;
+  var html = "<table>" +
+    "<tr><td>Individual tickets total</td><td style='text-align:right'><strong>" + yen(indiv) + "</strong></td></tr>" +
+    "<tr><td>Pass price</td><td style='text-align:right'>" + yen(pass) + "</td></tr>" +
+    "<tr><td>Nozomi/Mizuho supplements</td><td style='text-align:right'>" + yen(supp) + "</td></tr>" +
+    "<tr><td>Real pass cost</td><td style='text-align:right'><strong>" + yen(passTotal) + "</strong></td></tr></table>";
+  if (indiv === 0) {
+    html += "<p>Add your rides above to see the verdict.</p>";
+    v.className = "verdict";
+  } else if (diff > 0) {
+    html += "<p><strong>The pass wins by " + yen(diff) + "</strong> — on these numbers, buy the pass.</p>";
+    v.className = "verdict win";
+  } else if (diff < 0) {
+    html += "<p><strong>Individual tickets win by " + yen(-diff) + "</strong> — on these numbers, skip the pass (or check a smaller regional pass).</p>";
+    v.className = "verdict lose";
+  } else {
+    html += "<p><strong>Dead even.</strong> Decide on convenience: unlimited rides and no ticket queues vs. no upfront cost.</p>";
+    v.className = "verdict";
+  }
+  html += "<p class='small'>Break-even per travel day: the pass must save <strong>" + yen(Math.ceil(passTotal / days)) + "</strong> of fares on each of your " + days + " travel day(s).</p>";
+  v.innerHTML = html;
+}
+calc();
+</script>
+</body>
+</html>
