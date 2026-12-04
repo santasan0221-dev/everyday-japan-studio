@@ -33,6 +33,9 @@ h2.section{color:var(--navy);font-size:1.4rem;margin:38px 0 6px;border-bottom:2p
   padding:7px 14px;border-radius:6px;font-size:.92rem;font-weight:bold}
 .btn:hover{background:#A63F20;color:#fff}
 .soon{color:var(--soft);font-size:.9rem;font-weight:bold}
+.cat{color:var(--navy);font-size:1.18rem;margin:30px 0 2px}
+.cat-note{color:var(--soft);font-size:.95rem;margin:0}
+.related{font-size:.95rem}
 article{max-width:760px;margin:0 auto;padding:34px 20px 10px}
 article h1{color:var(--navy);font-size:1.9rem;line-height:1.3;margin:0 0 8px}
 article .dateline{color:var(--soft);font-size:.9rem;margin-bottom:20px}

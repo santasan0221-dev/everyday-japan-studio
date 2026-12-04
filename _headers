@@ -1,0 +1,11 @@
+# Cloudflare Pages _headers（PHASE 4 ステージング案・未適用）
+# 仕様: https://developers.cloudflare.com/pages/configuration/headers/
+# 最小限のセキュリティヘッダのみ。キャッシュはHTMLを対象にしない（更新反映を優先）。
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+/style.css
+  Cache-Control: public, max-age=86400

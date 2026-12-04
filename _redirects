@@ -1,0 +1,10 @@
+# Cloudflare Pages _redirects（PHASE 4 ステージング案・未適用）
+# 配置: ビルド出力ディレクトリ直下（リポジトリルート）
+# 仕様: https://developers.cloudflare.com/pages/configuration/redirects/
+# 注意: このファイルは「新ドメイン（pages.dev）に来たリクエスト」にのみ効く。
+#       旧URL（github.io）へのアクセスは GitHub Pages 側のスタブで受ける（真の301は不可）。
+
+# 旧サブパス付きパスで新ドメインに来た場合の救済
+/everyday-japan-studio/* /:splat 301
+# index.html の正規化
+/index.html / 301
